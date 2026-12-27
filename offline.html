@@ -80,6 +80,7 @@
   <div class="card">
     <h2>完整版（進度條、自動跑完、進度鎖、子母畫面）</h2>
     <button id="btn-full-body" type="button">複製程式碼（不含 javascript:）→ 網址列先打 javascript: 再貼</button>
+    <button id="btn-full-enc" type="button">複製「網址列專用」URL 編碼版 → 先打 javascript: 再貼（上面那顆貼了沒反應就用這顆）</button>
     <button id="btn-full-url" class="ghost" type="button">複製整串（含 javascript:）→ 書籤網址用</button>
     <span id="status-full" class="state"></span>
   </div>
@@ -87,6 +88,7 @@
   <div class="card">
     <h2>朋友的版本（最短、已確認會動）</h2>
     <button id="btn-friend-body" type="button">複製程式碼（不含 javascript:）→ 網址列先打 javascript: 再貼</button>
+    <button id="btn-friend-enc" type="button">複製「網址列專用」URL 編碼版 → 先打 javascript: 再貼</button>
     <button id="btn-friend-url" class="ghost" type="button">複製整串（含 javascript:）→ 書籤網址用</button>
     <span id="status-friend" class="state"></span>
   </div>
@@ -791,8 +793,10 @@
 
   var fullBody = '(function(){' + toOneLine(fullSrc) + '})();';
   var fullUrl = 'javascript:' + fullBody;
+  var fullEnc = encodeURIComponent(fullBody);
   var friendBody = friendSrc.replace(/^javascript:/, '');
   var friendUrl = friendSrc;
+  var friendEnc = encodeURIComponent(friendBody);
 
   document.getElementById('manual').value = fullBody;
 
@@ -837,8 +841,10 @@
   }
 
   bind('btn-full-body', fullBody, 'status-full');
+  bind('btn-full-enc', fullEnc, 'status-full');
   bind('btn-full-url', fullUrl, 'status-full');
   bind('btn-friend-body', friendBody, 'status-friend');
+  bind('btn-friend-enc', friendEnc, 'status-friend');
   bind('btn-friend-url', friendUrl, 'status-friend');
   bind('btn-test', 'alert(1)', 'status-test');
 })();
