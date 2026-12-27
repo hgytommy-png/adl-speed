@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>因材網 影片加速</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 18px 56px;
+    font: 16px/1.65 -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: #10141a;
+    color: #e8edf3;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 23px; margin: 0 0 6px; }
+  .sub { color: #93a1b1; margin: 0 0 18px; font-size: 14px; }
+
+  .tabs { display: flex; gap: 8px; margin: 0 0 16px; }
+  .tabs button {
+    flex: 1;
+    font: 700 16px/1.3 -apple-system, "PingFang TC", sans-serif;
+    padding: 12px 10px;
+    border-radius: 12px;
+    border: 1px solid #24303e;
+    background: #18202b;
+    color: #a9b6c4;
+    cursor: pointer;
+  }
+  .tabs button[aria-selected="true"] { background: #2f7cf6; border-color: #2f7cf6; color: #fff; }
+
+  section { display: none; }
+  section.active { display: block; }
+
+  .card {
+    background: #18202b;
+    border: 1px solid #24303e;
+    border-radius: 14px;
+    padding: 16px 16px 10px;
+    margin: 0 0 14px;
+  }
+  .card h2 { font-size: 17px; margin: 0 0 6px; }
+  .card p { margin: 0 0 12px; color: #a9b6c4; font-size: 14px; }
+  ol { padding-left: 20px; margin: 0 0 12px; color: #cdd7e1; font-size: 15px; }
+  li { margin-bottom: 8px; }
+  a.install {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 17px;
+    padding: 15px 16px;
+    border-radius: 12px;
+    background: #2f7cf6;
+    color: #fff;
+    margin: 0 0 12px;
+  }
+  a.install:active { background: #2568d0; }
+  a.install.ghost { background: #232e3b; color: #dbe6f2; }
+  code {
+    background: #232e3b;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: 13px;
+    word-break: break-all;
+  }
+  button.copybtn {
+    display: block;
+    width: 100%;
+    font: 700 16px/1.4 -apple-system, "PingFang TC", sans-serif;
+    padding: 14px 16px;
+    border-radius: 11px;
+    border: 0;
+    background: #2f7cf6;
+    color: #fff;
+    cursor: pointer;
+    margin: 0 0 10px;
+  }
+  button.copybtn.ghost { background: #232e3b; color: #dbe6f2; }
+  button.copybtn:active { background: #2568d0; }
+  .state { display: block; font-size: 13px; color: #8fd3a4; margin: 0 0 8px; min-height: 18px; }
+  .warn { font-size: 13px; color: #d0a24a; margin: 0 0 12px; }
+  .note { font-size: 13px; color: #7f8d9c; margin: 22px 0 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>因材網 影片加速</h1>
+  <p class="sub">先選你在哪台裝置上。</p>
+
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tab-phone" aria-selected="true">📱 iPhone</button>
+    <button type="button" role="tab" id="tab-pc" aria-selected="false">💻 電腦</button>
+  </div>
+
+  <!-- ========== 手機 ========== -->
+  <section id="panel-phone" class="active">
+    <div class="card">
+      <h2>手機：用 Userscripts 安裝</h2>
+      <p>只有 iPhone / iPad 的 <b>Safari</b> 能用。在電腦上點下面這些連結只會看到程式碼，那是正常的。</p>
+      <ol>
+        <li>先裝好 <b>Userscripts</b>（App Store，免費）。</li>
+        <li>設定 → Safari → 擴充功能 → Userscripts → 打開，權限選「在所有網站允許」。</li>
+        <li>點下面的按鈕 → 畫面變成程式碼 → 按網址列左邊 <code>aA</code> → Userscripts → 點「安裝」。</li>
+        <li>回因材網影片頁重新整理、按播放。</li>
+      </ol>
+      <a class="install" href="mini.user.js">① 簡易版：固定 3 倍速（先裝這個）</a>
+      <a class="install ghost" href="adl.user.js">② 完整版：加速／進度鎖／小步快轉／子母畫面</a>
+      <p class="warn">兩個都裝會互相搶速度：裝好 ② 之後，用 Userscripts 清單把 ①（adl-speed）關掉。</p>
+    </div>
+  </section>
+
+  <!-- ========== 電腦 ========== -->
+  <section id="panel-pc">
+    <div class="card">
+      <h2>朋友的版本（已確認可用）：一鍵複製</h2>
+      <p>跟朋友那支一模一樣、一字不改。用法：因材網影片頁<b>先按播放</b> → 複製 → 貼到 Edge 網址列 → Enter（畫面右上角出現 <code>− 1x + 鎖定</code> 面板）。</p>
+      <button id="copy-friend" class="copybtn" type="button">複製朋友的版本（一整段 javascript:，貼網址列用）</button>
+      <span id="friend-state" class="state"></span>
+    </div>
+
+    <div class="card">
+      <h2>Microsoft Edge：不用書籤，直接貼網址列（最快）</h2>
+      <ol>
+        <li>按下面按鈕複製。</li>
+        <li>因材網影片頁按一下播放（讓影片出現）。</li>
+        <li>點 Edge 網址列 → 貼上 → 按 Enter。畫面右上角出現面板就成功。</li>
+      </ol>
+      <button id="copy-edge" class="copybtn" type="button">複製「完整版」，貼到 Edge 網址列用</button>
+      <span id="edge-state" class="state"></span>
+    </div>
+
+    <div class="card">
+      <h2>電腦：複製 → 新增書籤 → 貼上（3 步，不用裝東西）</h2>
+      <p class="warn">
+        不要用「拖曳」的：Chrome 會把拖過去的書籤存成網頁網址，點下去就跳到別的分頁（你遇到的就是這個）。
+      </p>
+      <ol>
+        <li>按下面的按鈕複製。</li>
+        <li>在 Chrome 書籤列空白處按右鍵 → <b>新增書籤</b>，名稱隨意（例如 <code>3x</code>）。</li>
+        <li>把程式貼到「<b>網址</b>」欄位（這裡貼上 <code>javascript:</code> 不會被吃掉）→ 儲存。</li>
+        <li>到因材網影片頁，<b>先按播放</b>，再點那個書籤。</li>
+      </ol>
+      <button id="copy-short" class="copybtn" type="button">複製「3x 速」書籤程式（最短，只改速度、沒有介面）</button>
+      <button id="copy-simple" class="copybtn ghost" type="button">複製「− + 面板」書籤程式（看得到速度、會找 iframe 裡的影片）</button>
+      <button id="copy-full" class="copybtn ghost" type="button">複製「完整版」書籤程式（100x／進度條小步拖／自動跑完／收合／記住倍速）</button>
+      <span id="copy-state" class="state"></span>
+    </div>
+
+    <div class="card">
+      <h2>完整版有什麼</h2>
+      <ol>
+        <li>影片頁右上角出現面板 <code>◀ 3x − + ⏯ 鎖 » ⏭ 畫</code>，下面還有<b>進度條</b>和<b>時間</b>。按住空白處可以拖到別的位置，位置會記住。</li>
+        <li><b>− / +</b>：0.5 → 100x（超過 16x 是跳段模擬）。<b>數字</b>點一下回 1x。</li>
+        <li><b>⏯</b> 播放／暫停。<b>鎖</b> 進度鎖（綠色＝開）。<b>»</b> 小步快轉 10%。<b>畫</b> 子母畫面。</li>
+        <li><b>⏭</b>：自動小步快轉到結尾 —— 每一步只走 0.4 秒，播放器看起來像正常播放（拖進度條會被丟掉的計算，這招不會）。</li>
+        <li><b>進度條</b>：往前拖會一段一段小步走過去（不是一次跳到底）；<b>往回拖</b>直接跳。</li>
+        <li><b>◀</b>：把面板收成只有一個倍速數字。</li>
+        <li><b>記住倍速</b>：下次進影片頁自動套用上次的倍速。</li>
+        <li><b>4x 以上自動靜音</b>（聲音會變調），降回 4x 以下自動還原。</li>
+        <li><b>切到別的分頁也會繼續播</b>；畫面下方的<b>時間</b>會顯示這個分頁已經幫你省下多少時間。</li>
+        <li>鍵盤：<code>+</code>/<code>-</code> 加減速、<code>0</code> 回 1x、<code>p</code> 播放暫停、<code>l</code> 進度鎖、<code>j</code> 快轉、<code>a</code> 跑完、<code>i</code> 子母畫面、<code>h</code> 收合。</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>如果書籤在因材網按了沒反應</h2>
+      <p>
+        代表網站的安全性設定（CSP）把「執行書籤程式」擋掉了。這台電腦又鎖住 <code>F12</code> 的話，
+        前端就沒有其他辦法了 —— 只能用手機那套，或回家用自己的電腦。
+      </p>
+      <p>家裡／自己的電腦（F12 可以用）最保險，影片頁按 <code>F12</code> → <b>Console</b> → 貼上下面這段 → Enter：</p>
+      <button id="copy-console" class="copybtn ghost" type="button">複製完整程式（Console 用）</button>
+      <span id="console-state" class="state"></span>
+    </div>
+
+    <div class="card">
+      <h2>書籤按了真的沒反應 → 改用 Tampermonkey 安裝</h2>
+      <p class="warn">
+        書籤是「在網頁裡執行程式」，會被因材網的安全性設定（CSP）擋掉。用擴充功能注入不受這條限制 ——
+        大人的那一支能跑，差別就在他是用擴充安裝，不是用書籤。
+      </p>
+      <a class="install" href="desktop.user.js">電腦：用 Tampermonkey 安裝完整版（書籤被擋時走這條）</a>
+      <ol>
+        <li>Chrome / Edge 安裝 <b>Tampermonkey</b>（免費擴充）。</li>
+        <li>打開 <code>adl-speed-gth8.freemilk.app/desktop.user.js</code> → 按「安裝」。</li>
+        <li>回因材網影片頁重新整理 → 右下角出現 <code>− 1x + ⏯ 鎖 » 畫</code>。</li>
+      </ol>
+      <p>功能和上面書籤版完全一樣；學校若用管理原則封鎖擴充功能，這條也會被鎖，那就只能用手機或自己的電腦。</p>
+    </div>
+  </section>
+
+  <p class="note">
+    只改播放行為，不動網站、不動帳號資料。3 倍以上可能被平台判「看太快」，先試 2 倍。
+  </p>
+</div>
+
+<script type="text/plain" id="friend-code">javascript:(function(){'use strict';if(window.__spdFullLoaded){return;}window.__spdFullLoaded=true;var NATIVE_MAX=16;var PUMP_MAX=4;var TICK_MS=50;var JUMP_STEP=0.4;var JUMP_EVERY=250;var POS_KEY='__spd_panel_pos__';var desired=1;var locked=false;var pumpId=null;var panel=null;var label=null;var lockBtn=null;var LADDER=[0.5,0.75,1,1.25,1.5,2,2.5,3,4,6,8,12,16,30,50,100];function documents(){var out=[document];var frames=document.querySelectorAll('iframe, frame');for(var i=0;i<frames.length;i++){try{var d=frames[i].contentDocument;if(d&&d.documentElement&&out.indexOf(d)<0){out.push(d);}}catch(err){}}return out;}function allVideos(){var docs=documents();var out=[];for(var i=0;i<docs.length;i++){var list=docs[i].querySelectorAll('video');for(var k=0;k<list.length;k++){out.push(list[k]);}}return out;}function pickVideo(){var list=allVideos();var best=null;var bestArea=-1;for(var i=0;i<list.length;i++){var v=list[i];var r=null;try{r=v.getBoundingClientRect();}catch(err){r=null;}var area=r?Math.max(r.width,0)*Math.max(r.height,0):0;if(area>bestArea){bestArea=area;best=v;}}return best;}function blockDoc(d){if(!d||d.__spdBlocked){return;}d.__spdBlocked=true;var w=d.defaultView;if(w){['visibilitychange','webkitvisibilitychange','blur','pagehide','freeze'].forEach(function(type){w.addEventListener(type,function(e){e.stopImmediatePropagation();},true);});}try{Object.defineProperty(d,'hidden',{configurable:true,get:function(){return false;}});}catch(err){}try{Object.defineProperty(d,'visibilityState',{configurable:true,get:function(){return'visible';}});}catch(err){}try{Object.defineProperty(d,'webkitHidden',{configurable:true,get:function(){return false;}});}catch(err){}try{Object.defineProperty(d,'webkitVisibilityState',{configurable:true,get:function(){return'visible';}});}catch(err){}try{d.hasFocus=function(){return true;};}catch(err){}}function blockAll(){var docs=documents();for(var i=0;i<docs.length;i++){blockDoc(docs[i]);}}var pauseBlock=true;var nativePause=HTMLMediaElement.prototype.pause;try{HTMLMediaElement.prototype.pause=function(){if(pauseBlock&&locked){return;}return nativePause.apply(this,arguments);};}catch(err){}function applySpeed(){var v=pickVideo();if(!v){return;}var nativeRate=Math.min(desired,NATIVE_MAX);try{if(v.playbackRate!==nativeRate){v.playbackRate=nativeRate;}}catch(err){}if(locked&&v.paused){try{v.play();}catch(err){}}}function updateUI(){if(label){label.textContent=desired+'x';}if(lockBtn){lockBtn.textContent=locked?'鎖定:開':'鎖定:關';lockBtn.style.background=locked?'#d9534f':'#444';}}function setSpeed(s){desired=s;applySpeed();updateUI();if(pumpId){clearInterval(pumpId);pumpId=null;}if(desired>NATIVE_MAX){var lastJump=Date.now();pumpId=setInterval(function(){var v=pickVideo();if(!v||v.paused){return;}var now=Date.now();if(now-lastJump>=JUMP_EVERY){var extra=(desired-NATIVE_MAX)*((now-lastJump)/1000);v.currentTime=Math.min(v.duration||Infinity,v.currentTime+Math.max(JUMP_STEP,extra));lastJump=now;}},TICK_MS);}}function createUI(){panel=document.createElement('div');panel.style.cssText='position:fixed;top:20px;right:20px;z-index:2147483647;background:rgba(20,20,20,0.9);color:#fff;padding:8px 12px;border-radius:8px;font-family:sans-serif;font-size:13px;display:flex;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(0,0,0,0.4);cursor:move;user-select:none;';try{var saved=JSON.parse(localStorage.getItem(POS_KEY));if(saved&&saved.top&&saved.left){panel.style.top=saved.top;panel.style.left=saved.left;panel.style.right='auto';}}catch(e){}var btnDown=document.createElement('button');btnDown.textContent='-';btnDown.style.cssText='background:#333;color:#fff;border:1px solid #555;border-radius:4px;padding:2px 8px;cursor:pointer;';btnDown.onclick=function(e){e.stopPropagation();var idx=LADDER.indexOf(desired);if(idx>0){setSpeed(LADDER[idx-1]);}else{for(var i=LADDER.length-1;i>=0;i--){if(LADDER[i]<desired){setSpeed(LADDER[i]);break;}}}};label=document.createElement('span');label.style.cssText='min-width:42px;text-align:center;font-weight:bold;color:#4ade80;cursor:pointer;';label.title='點擊重置為 1x';label.onclick=function(e){e.stopPropagation();setSpeed(1);};var btnUp=document.createElement('button');btnUp.textContent='+';btnUp.style.cssText='background:#333;color:#fff;border:1px solid #555;border-radius:4px;padding:2px 8px;cursor:pointer;';btnUp.onclick=function(e){e.stopPropagation();var idx=LADDER.indexOf(desired);if(idx>=0&&idx<LADDER.length-1){setSpeed(LADDER[idx+1]);}else{for(var i=0;i<LADDER.length;i++){if(LADDER[i]>desired){setSpeed(LADDER[i]);break;}}}};lockBtn=document.createElement('button');lockBtn.style.cssText='color:#fff;border:none;border-radius:4px;padding:3px 8px;cursor:pointer;font-size:12px;';lockBtn.title='鎖定速度與防背景暫停';lockBtn.onclick=function(e){e.stopPropagation();locked=!locked;applySpeed();updateUI();};var closeBtn=document.createElement('span');closeBtn.textContent='×';closeBtn.style.cssText='margin-left:4px;cursor:pointer;color:#aaa;font-size:16px;line-height:1;';closeBtn.onclick=function(e){e.stopPropagation();panel.style.display='none';};panel.appendChild(btnDown);panel.appendChild(label);panel.appendChild(btnUp);panel.appendChild(lockBtn);panel.appendChild(closeBtn);document.body.appendChild(panel);var isDrag=false,offX=0,offY=0;panel.onmousedown=function(e){if(e.target.tagName==='BUTTON'){return;}isDrag=true;offX=e.clientX-panel.offsetLeft;offY=e.clientY-panel.offsetTop;};document.addEventListener('mousemove',function(e){if(!isDrag){return;}panel.style.left=(e.clientX-offX)+'px';panel.style.top=(e.clientY-offY)+'px';panel.style.right='auto';});document.addEventListener('mouseup',function(){if(isDrag){isDrag=false;try{localStorage.setItem(POS_KEY,JSON.stringify({top:panel.style.top,left:panel.style.left}));}catch(e){}}});updateUI();}blockAll();createUI();setInterval(function(){blockAll();if(locked){applySpeed();}},1000);})();</script>
+
+<script>
+(function () {
+  var isPhone = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  var tabs = { phone: document.getElementById('tab-phone'), pc: document.getElementById('tab-pc') };
+  var panels = { phone: document.getElementById('panel-phone'), pc: document.getElementById('panel-pc') };
+
+  function show(which) {
+    Object.keys(panels).forEach(function (k) {
+      var on = k === which;
+      panels[k].classList.toggle('active', on);
+      tabs[k].setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+
+  tabs.phone.addEventListener('click', function () { show('phone'); });
+  tabs.pc.addEventListener('click', function () { show('pc'); });
+  show(isPhone ? 'phone' : 'pc');
+
+  var SHORT_BOOKMARKLET =
+    'javascript:void(setInterval(function(){var l=document.querySelectorAll("video");' +
+    'for(var i=0;i<l.length;i++){l[i].playbackRate=3}},500))';
+
+  function toOneLine(code) {
+    // 壓成一行前，先去掉整行註解和行尾註解（行尾 // 不去掉，會把後面的程式全吃掉）
+    return code
+      .replace(/\/\*[\s\S]*?\*\//g, ' ')
+      .split('\n')
+      .map(function (line) { return line.replace(/(^|\s)\/\/.*$/, '$1'); })
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function copy(text, el, done) {
+    el.textContent = '複製中…';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text)
+        .then(function () { el.textContent = done; })
+        .catch(function (err) { el.textContent = '複製失敗：' + err; });
+    } else {
+      el.textContent = '這個瀏覽器不支援自動複製，請手動選取';
+    }
+  }
+
+  var raw = null;
+  var simpleRaw = null;
+  fetch('desktop.js?t=' + Date.now())
+    .then(function (r) { return r.text(); })
+    .then(function (code) { raw = code; })
+    .catch(function () { raw = null; });
+  fetch('simple.js?t=' + Date.now())
+    .then(function (r) { return r.text(); })
+    .then(function (code) { simpleRaw = code; })
+    .catch(function () { simpleRaw = null; });
+
+  document.getElementById('copy-simple').addEventListener('click', function () {
+    var el = document.getElementById('copy-state');
+    if (!simpleRaw) {
+      el.textContent = '還在準備，等一秒再按一次';
+      return;
+    }
+    copy('javascript:(function(){' + toOneLine(simpleRaw) + '})()', el,
+      '已複製 ✓ 去新增書籤，貼到「網址」欄');
+  });
+
+  document.getElementById('copy-short').addEventListener('click', function () {
+    copy(SHORT_BOOKMARKLET, document.getElementById('copy-state'),
+      '已複製 ✓ 去新增書籤，貼到「網址」欄');
+  });
+
+  document.getElementById('copy-full').addEventListener('click', function () {
+    var el = document.getElementById('copy-state');
+    if (!raw) {
+      el.textContent = '還在準備，等一秒再按一次';
+      return;
+    }
+    copy('javascript:(function(){' + toOneLine(raw) + '})();', el,
+      '已複製 ✓ 去新增書籤，貼到「網址」欄');
+  });
+
+  document.getElementById('copy-edge').addEventListener('click', function () {
+    var el = document.getElementById('edge-state');
+    if (!raw) {
+      el.textContent = '還在準備，等一秒再按一次';
+      return;
+    }
+    copy('javascript:(function(){' + toOneLine(raw) + '})();', el,
+      '已複製 ✓ 到 Edge 網址列貼上、按 Enter');
+  });
+
+  document.getElementById('copy-console').addEventListener('click', function () {
+    var el = document.getElementById('console-state');
+    if (!raw) {
+      el.textContent = '還在準備，等一秒再按一次';
+      return;
+    }
+    copy(raw, el, '已複製 ✓ 去 Console 貼上（貼上被擋就先打 allow pasting）');
+  });
+
+  document.getElementById('copy-friend').addEventListener('click', function () {
+    var code = document.getElementById('friend-code').textContent.trim();
+    copy(code, document.getElementById('friend-state'),
+      '已複製 ✓ 到影片頁按播放 → 貼到網址列 → Enter');
+  });
+})();
+</script>
+</body>
+</html>
