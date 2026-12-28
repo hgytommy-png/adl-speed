@@ -59,6 +59,14 @@
   var savedMs = 0;       // 這個分頁累計省下的毫秒
   var pendingRate = null; // 影片還沒出現時先記著倍速
   var seekTimer = null;  // 進度條小步前進的計時器
+  var stealth = false;   // 隱形倍速：頁面讀到的 playbackRate 固定回報 1
+  var stealthVideo = null;
+  var STEALTH_REPORT = 1;
+  var stealthBtn = null;
+  var nativePR = (function () {
+    var d = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'playbackRate');
+    return d && d.get && d.set ? d : null;
+  })();
 
   var LADDER = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 6, 8, 12, 16, 30, 50, 100];
 
@@ -155,6 +163,60 @@
     if (!nativeCT) { v.currentTime = t; return; }
     nativeCT.set.call(v, t);
   }
+
+  // 隱形倍速：實際用原生 setter 改速度，但頁面讀 v.playbackRate 永遠是 1
+  function setRate(v, r) {
+    if (v && stealthVideo === v && nativePR) {
+      nativePR.set.call(v, r);
+    } else if (v) {
+      v.playbackRate = r;
+    }
+  }
+
+  function removeStealth() {
+    if (stealthVideo) {
+      try { delete stealthVideo.playbackRate; } catch (err) { /* ignore */ }
+      stealthVideo = null;
+    }
+  }
+
+  function installStealth(v) {
+    if (!nativePR || !v) { return; }
+    if (stealthVideo === v) { return; }
+    removeStealth();
+    try {
+      Object.defineProperty(v, 'playbackRate', {
+        configurable: true,
+        enumerable: true,
+        get: function () { return STEALTH_REPORT; },
+        set: function (r) { nativePR.set.call(v, r); }
+      });
+      stealthVideo = v;
+    } catch (err) {
+      console.warn('[speed] 無法安裝隱形倍速', err);
+      stealthVideo = null;
+    }
+  }
+
+  function toggleStealth() {
+    stealth = !stealth;
+    if (stealth) {
+      var v = pickVideo();
+      if (v) { installStealth(v); }
+    } else {
+      removeStealth();
+    }
+    render();
+  }
+
+  // 網站在監聽 ratechange 時，也會看到我們改速度；隱形模式把事件擋掉
+  try {
+    window.addEventListener('ratechange', function (e) {
+      if (stealth && e.target && e.target.tagName === 'VIDEO') {
+        e.stopImmediatePropagation();
+      }
+    }, true);
+  } catch (err) { /* ignore */ }
 
   var clock = { on: false, video: null, value: 0, last: 0, claim: 1 };
 
@@ -258,11 +320,11 @@
 
     if (rate <= NATIVE_MAX) {
       v.defaultPlaybackRate = rate;
-      v.playbackRate = rate;
+      setRate(v, rate);
     } else {
       var native = Math.min(rate, PUMP_MAX);
       v.defaultPlaybackRate = native;
-      v.playbackRate = native;
+      setRate(v, native);
       // 還差幾倍，用「實際經過時間」算，而不是固定每格加多少：
       // 背景分頁的 timer 會被 Chrome 節流到 1 秒一次，固定加量會直接縮水，
       // 按實際時間算才會一直是你要的倍速。
@@ -319,9 +381,15 @@
     for (var i = 0; i < list.length; i++) {
       var v = list[i];
       var want = desired > NATIVE_MAX ? Math.min(desired, PUMP_MAX) : desired;
-      if (Math.abs(v.playbackRate - want) > 0.01) {
+      if (stealthVideo === v && nativePR) {
+        if (Math.abs(nativePR.get.call(v) - want) > 0.01) { nativePR.set.call(v, want); }
+      } else if (Math.abs(v.playbackRate - want) > 0.01) {
         v.playbackRate = want;
       }
+    }
+    if (stealth) {
+      var sv = pickVideo();
+      if (sv && stealthVideo !== sv) { installStealth(sv); setRate(sv, desired > NATIVE_MAX ? Math.min(desired, PUMP_MAX) : desired); }
     }
     if (clock.on) {
       var main = pickVideo();
@@ -485,6 +553,9 @@
     if (autoBtn) {
       autoBtn.style.background = autoId !== null ? 'rgba(59,130,246,.9)' : 'rgba(255,255,255,.18)';
     }
+    if (stealthBtn) {
+      stealthBtn.style.background = stealth ? 'rgba(168,85,247,.9)' : 'rgba(255,255,255,.18)';
+    }
   }
 
   function fmt(sec) {
@@ -584,6 +655,7 @@
 
     var playBtn = makeButton('⏯', togglePlay);
     lockBtn = makeButton('鎖', function () { setClock(!clock.on); });
+    stealthBtn = makeButton('隱', toggleStealth);
     var jumpBtn = makeButton('»', jumpForward);
     autoBtn = makeButton('⏭', toggleAuto);
     var pipBtn = makeButton('畫', pip, true);
@@ -593,6 +665,7 @@
     bodyEl.appendChild(inc);
     bodyEl.appendChild(playBtn);
     bodyEl.appendChild(lockBtn);
+    bodyEl.appendChild(stealthBtn);
     bodyEl.appendChild(jumpBtn);
     bodyEl.appendChild(autoBtn);
     bodyEl.appendChild(pipBtn);
@@ -668,6 +741,7 @@
     seek: seekTo,
     collapse: toggleCollapse,
     playPause: togglePlay,
+    stealth: toggleStealth,
     pauseBlock: function (on) {
       pauseBlock = !!on;
       console.log('[speed] 擋網站暫停 ' + (pauseBlock ? '開' : '關'));
@@ -686,6 +760,7 @@
     else if (k === '0') { apply(1); }
     else if (k === 'p' || k === 'P') { togglePlay(); }
     else if (k === 'l' || k === 'L') { setClock(!clock.on); }
+    else if (k === 's' || k === 'S') { toggleStealth(); }
     else if (k === 'j' || k === 'J') { jumpForward(); }
     else if (k === 'a' || k === 'A') { toggleAuto(); }
     else if (k === 'i' || k === 'I') { pip(); }
